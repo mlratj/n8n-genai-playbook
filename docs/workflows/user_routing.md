@@ -1,0 +1,58 @@
+# User Routing
+
+File: [`workflows/user_routing.json`](../../workflows/user_routing.json)
+
+An authenticated HTTP endpoint that fetches users from an upstream API
+([JSONPlaceholder](https://jsonplaceholder.typicode.com/users), a public test API), filters them by
+an ID range the caller passes in, tags each user with a segment and returns the result as JSON.
+The data is fake; the point is the shape of a small, production-style endpoint.
+
+## Flow
+
+```
+Webhook (GET /webhook/users, Header Auth)
+  → HTTP Request (upstream users, retry on fail)
+      ├─ success → Edit Fields (clean schema) → Filter (min_id..max_id)
+      │              → If (email ends with .biz)
+      │                  ├─ true  → Business Segment ─┐
+      │                  └─ false → Other Segment ────┴→ Merge → Respond to Webhook (200, all items)
+      └─ error   → Respond to Webhook (502, JSON error) → Stop and Error
+Workflow setting: Error Workflow = Error Handler
+```
+
+## Calling it
+
+```bash
+# no key: refused before the workflow starts
+curl -s -i "http://localhost:5678/webhook/users" | head -1                 # HTTP/1.1 403 Forbidden
+
+# with key and an ID range
+curl -s -H "X-API-Key: $N8N_HOOK_KEY" "http://localhost:5678/webhook/users?min_id=2&max_id=5"
+```
+
+| Query parameter | Default | Meaning |
+|---|---|---|
+| `min_id` | 1 | Lowest user ID to return |
+| `max_id` | 999999 | Highest user ID to return |
+
+## Design choices
+
+- **Auth happens before the workflow runs.** Header Auth rejects a call without the right
+  `X-API-Key` with `403`, and no execution is created. Once a workflow calls a paid or slow model,
+  rejected calls cost nothing.
+- **The key lives in n8n's credential store, not in the workflow.** The exported JSON holds the
+  credential's ID and name, never the value, so the file is safe to commit.
+- **Query parameters are converted with `Number()` and given defaults with `??`.** Query
+  parameters always arrive as strings; comparing `"12"` with `9` as strings gives wrong results.
+- **Filtering happens in n8n because this API cannot filter.** With a real API, push the filter
+  into the request so only matching rows come back.
+- **Upstream failures get a clean answer and still raise an alert.** The HTTP Request retries
+  short outages, then sends errors to a separate branch. That branch returns a `502` with a JSON
+  body the caller can handle, and then a Stop and Error node marks the run as failed again. Without
+  that last node, "Continue (using error output)" counts the run as a success and the Error Handler
+  never fires.
+- **Both segments return the same fields:** `id`, `internal_id`, `email`, `segment` and
+  `customer_username`. The last one is taken from `name` for business users and from `username`
+  for everyone else. Each segment node sets it, so the `.biz` rule exists only in the If node.
+- **Production runs the published version.** Editing a live workflow changes only a draft until it
+  is published, so a half-finished edit cannot break callers.

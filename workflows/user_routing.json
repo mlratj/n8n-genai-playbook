@@ -1,0 +1,438 @@
+{
+  "updatedAt": "2026-12-29T14:18:31.038Z",
+  "createdAt": "2026-11-22T15:39:44.830Z",
+  "id": "deDysHvrYZYQwGoR",
+  "name": "User Routing",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "ea69bb9c-c4ca-4194-86ab-22575da436ea",
+      "name": "HTTP Request",
+      "notesInFlow": false,
+      "retryOnFail": true,
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1c569c0-d14e-44ad-9121-a22023135bf9",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "97f7813c-3e01-4d70-8b66-f0aed06c610a",
+              "name": "username",
+              "value": "={{ $json.username }}",
+              "type": "string"
+            },
+            {
+              "id": "6e4c81f0-68f1-42d9-b2c2-1cf4e92f060e",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e56fe744-f5cb-44fc-8bb2-a89cfe86a08b",
+              "name": "website",
+              "value": "={{ $json.website }}",
+              "type": "string"
+            },
+            {
+              "id": "9f34cfc1-7c73-4a6f-86bd-6dea3b3b38b2",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "cc73e36c-7491-4549-801a-6332825d1f8b",
+              "name": "internal_id",
+              "value": "={{ String($json.id).concat(\" \", $json.company.name) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "94eac0ae-9490-40c7-8cf0-69aa87bcf0cf",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "454c5f7c-6751-4d44-8de1-485bca116f4a",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": ".biz",
+              "operator": {
+                "type": "string",
+                "operation": "endsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "978236f9-96a0-4f82-ab15-ebdbf70dff46",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bda08250-e7f1-4a06-930b-a99fa2e2d265",
+              "name": "segment",
+              "value": "business",
+              "type": "string"
+            },
+            {
+              "id": "0f220197-81c3-49c5-995d-26c49c299c52",
+              "name": "customer_username",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "selected",
+        "includeFields": "id, internal_id, email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1504,
+        -112
+      ],
+      "id": "379feb44-bee1-4e4e-92e2-c6eb741cc409",
+      "name": "Business Segment"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8bfdae4b-2791-42d8-b31a-7c5d412355ea",
+              "name": "segment",
+              "value": "other",
+              "type": "string"
+            },
+            {
+              "id": "ddc1ca40-2b8e-476f-8dfd-82e7f42d70f3",
+              "name": "customer_username",
+              "value": "={{ $json.username }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "selected",
+        "includeFields": "id, internal_id, email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1504,
+        80
+      ],
+      "id": "7677e2fd-4651-4964-b2bd-0a9ce06965fa",
+      "name": "Other Segment"
+    },
+    {
+      "parameters": {
+        "path": "users",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        0
+      ],
+      "id": "01ce9e8f-4231-4611-8254-a62196d8609f",
+      "name": "Webhook",
+      "webhookId": "073e78fc-6501-4796-b01b-cfd32693eb20",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "e4gNLrNuQPUEG1aE",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1728,
+        -16
+      ],
+      "id": "037c2a62-8a07-4982-b0dd-4ea89adfa12a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1952,
+        -16
+      ],
+      "id": "5e9bbb73-21b9-4308-817e-057d4ad69186",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cabcaa99-ee41-4c65-a97a-8de014e3c693",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "={{ Number($('Webhook').first().json.query.min_id ?? 1) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "2046c32c-9d05-4c8a-b298-4f03629e36ad",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "={{ Number($('Webhook').first().json.query.max_id ?? 999999) }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "661fbad2-5c0b-4ccd-9a23-aaa03a17d3d4",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"upstream_unavailable\", \"message\": \"User source not reachable, try again later\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        240
+      ],
+      "id": "39544f94-ea37-4cc9-a97c-ebd1a4354eef",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "errorMessage": "User source request failed"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        240
+      ],
+      "id": "b97d88f2-067d-4604-98a0-60f106027fba",
+      "name": "Stop and Error"
+    }
+  ],
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Business Segment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other Segment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business Segment": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Other Segment": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "Z7LDMXUsOqXTvuc3",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "58f6163e-f82b-45ce-81b8-58419ae742f9",
+  "activeVersionId": "58f6163e-f82b-45ce-81b8-58419ae742f9",
+  "versionCounter": 145,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": "Version 58f6163e",
+    "description": ""
+  }
+}

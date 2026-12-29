@@ -1,0 +1,94 @@
+{
+  "updatedAt": "2026-11-22T17:57:31.879Z",
+  "createdAt": "2026-11-22T17:54:53.840Z",
+  "id": "Z7LDMXUsOqXTvuc3",
+  "name": "Error Handler",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ef5560ea-1d0b-41e6-8850-2528ecdb0ef2",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9877e5f-9c32-4af8-bb70-9d01cfc05d98",
+              "name": "workflow.name",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e97a1411-5615-4b2e-9a8b-84cfa42398cc",
+              "name": "execution.lastNodeExecuted",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "5637961e-f092-4ded-a5c0-d196cd254d2f",
+              "name": "execution.error",
+              "value": "={{ $json.execution.error }}",
+              "type": "object"
+            },
+            {
+              "id": "e5970d5a-cd02-4f70-8034-6ea37b6c9e24",
+              "name": "execution.url",
+              "value": "={{ $json.execution.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8150f68e-27e0-4a3b-80e7-cfee3c89075c",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "e865a1c1-5eeb-43d5-ae89-312726e20139",
+  "activeVersionId": null,
+  "versionCounter": 7,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": "Version 84cf4214",
+    "description": ""
+  }
+}
