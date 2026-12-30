@@ -4,7 +4,7 @@
   "id": "Z7LDMXUsOqXTvuc3",
   "name": "Error Handler",
   "description": null,
-  "active": false,
+  "active": true,
   "isArchived": false,
   "nodes": [
     {
@@ -82,7 +82,7 @@
   "nodeGroups": [],
   "pinData": {},
   "versionId": "e865a1c1-5eeb-43d5-ae89-312726e20139",
-  "activeVersionId": null,
+  "activeVersionId": "e865a1c1-5eeb-43d5-ae89-312726e20139",
   "versionCounter": 7,
   "triggerCount": 0,
   "sourceWorkflowId": null,

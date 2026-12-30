@@ -50,8 +50,9 @@ docker compose up -d    # n8n on http://localhost:5678, create the owner account
 docker compose exec n8n n8n import:workflow --separate --input=/workflows/
 ```
 
-Then in the n8n editor: create a Header Auth credential (name `X-API-Key`) on the Webhook node of
-User Routing, check that its Error Workflow setting points to Error Handler, and publish it.
+Then in the n8n editor: publish Error Handler (n8n skips an unpublished error workflow). In User
+Routing, create a Header Auth credential (name `X-API-Key`) on the Webhook node, check that the
+Error Workflow setting points to Error Handler, and publish it too.
 
 ```bash
 curl -s -H "X-API-Key: $N8N_HOOK_KEY" "http://localhost:5678/webhook/users?min_id=2&max_id=5"

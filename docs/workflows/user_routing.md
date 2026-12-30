@@ -13,9 +13,11 @@ The data is fake; the point is the shape of a small, production-style endpoint.
 Webhook (GET /webhook/users, Header Auth)
   → HTTP Request (upstream users, retry on fail)
       ├─ success → Edit Fields (clean schema) → Filter (min_id..max_id)
-      │              → If (email ends with .biz)
-      │                  ├─ true  → Business Segment ─┐
-      │                  └─ false → Other Segment ────┴→ Merge → Respond to Webhook (200, all items)
+      │              → Any Users? (did any user match)
+      │                  ├─ false → Respond to Webhook (200, empty list)
+      │                  └─ true  → If (email ends with .biz)
+      │                      ├─ true  → Business Segment ─┐
+      │                      └─ false → Other Segment ────┴→ Merge → Respond to Webhook (200, all items)
       └─ error   → Respond to Webhook (502, JSON error) → Stop and Error
 Workflow setting: Error Workflow = Error Handler
 ```
@@ -46,6 +48,10 @@ curl -s -H "X-API-Key: $N8N_HOOK_KEY" "http://localhost:5678/webhook/users?min_i
   parameters always arrive as strings; comparing `"12"` with `9` as strings gives wrong results.
 - **Filtering happens in n8n because this API cannot filter.** With a real API, push the filter
   into the request so only matching rows come back.
+- **No match returns `[]`, not an empty body.** When Filter drops every user, n8n runs none of the
+  nodes after it, so the caller would get `200` with nothing to parse. Always Output Data on Filter
+  passes one empty item on, and `Any Users?` sends it to a response with an empty list. The setting
+  belongs on Filter only: on `Any Users?` it would also start the branch for real users.
 - **Upstream failures get a clean answer and still raise an alert.** The HTTP Request retries
   short outages, then sends errors to a separate branch. That branch returns a `502` with a JSON
   body the caller can handle, and then a Stop and Error node marks the run as failed again. Without

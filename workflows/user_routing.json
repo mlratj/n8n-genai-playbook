@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:18:31.038Z",
+  "updatedAt": "2026-12-30T07:01:48.701Z",
   "createdAt": "2026-11-22T15:39:44.830Z",
   "id": "deDysHvrYZYQwGoR",
   "name": "User Routing",
@@ -15,8 +15,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        592,
-        0
+        608,
+        144
       ],
       "id": "ea69bb9c-c4ca-4194-86ab-22575da436ea",
       "name": "HTTP Request",
@@ -72,7 +72,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        896,
+        800,
         0
       ],
       "id": "94eac0ae-9490-40c7-8cf0-69aa87bcf0cf",
@@ -105,7 +105,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1312,
+        1376,
         0
       ],
       "id": "978236f9-96a0-4f82-ab15-ebdbf70dff46",
@@ -137,8 +137,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1504,
-        -112
+        1616,
+        -96
       ],
       "id": "379feb44-bee1-4e4e-92e2-c6eb741cc409",
       "name": "Business Segment"
@@ -169,8 +169,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        1504,
-        80
+        1616,
+        96
       ],
       "id": "7677e2fd-4651-4964-b2bd-0a9ce06965fa",
       "name": "Other Segment"
@@ -185,8 +185,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        384,
-        0
+        352,
+        144
       ],
       "id": "01ce9e8f-4231-4611-8254-a62196d8609f",
       "name": "Webhook",
@@ -203,8 +203,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1728,
-        -16
+        1840,
+        0
       ],
       "id": "037c2a62-8a07-4982-b0dd-4ea89adfa12a",
       "name": "Merge"
@@ -217,8 +217,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1952,
-        -16
+        2080,
+        0
       ],
       "id": "5e9bbb73-21b9-4308-817e-057d4ad69186",
       "name": "Respond to Webhook"
@@ -259,11 +259,12 @@
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.4,
       "position": [
-        1120,
+        992,
         0
       ],
       "id": "661fbad2-5c0b-4ccd-9a23-aaa03a17d3d4",
-      "name": "Filter"
+      "name": "Filter",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -276,8 +277,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        896,
-        240
+        800,
+        336
       ],
       "id": "39544f94-ea37-4cc9-a97c-ebd1a4354eef",
       "name": "Respond to Webhook1"
@@ -289,11 +290,61 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        2112,
-        240
+        1984,
+        336
       ],
       "id": "b97d88f2-067d-4604-98a0-60f106027fba",
       "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d5c6b6d2-c33c-4507-a2c6-cae0eb481cc1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "0c02bfc7-34ab-41d9-a656-1ae76ace3f6e",
+      "name": "Any Users?",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "[]\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1376,
+        192
+      ],
+      "id": "3baf7796-4eea-4925-91a6-a9c1854c3251",
+      "name": "Respond to Webhook2"
     }
   ],
   "connections": {
@@ -392,7 +443,7 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "Any Users?",
             "type": "main",
             "index": 0
           }
@@ -404,6 +455,24 @@
         [
           {
             "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Users?": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
             "type": "main",
             "index": 0
           }
@@ -425,14 +494,14 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "58f6163e-f82b-45ce-81b8-58419ae742f9",
-  "activeVersionId": "58f6163e-f82b-45ce-81b8-58419ae742f9",
-  "versionCounter": 145,
+  "versionId": "abd98b23-7869-4350-af29-566355209d6a",
+  "activeVersionId": "abd98b23-7869-4350-af29-566355209d6a",
+  "versionCounter": 191,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
   "versionMetadata": {
-    "name": "Version 58f6163e",
+    "name": "Version abd98b23",
     "description": ""
   }
 }
