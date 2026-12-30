@@ -1,0 +1,197 @@
+{
+  "updatedAt": "2026-12-30T16:10:46.151Z",
+  "createdAt": "2026-12-30T15:48:01.880Z",
+  "id": "RbInexBgBUdmpmzG",
+  "name": "Ask Users",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.question }}",
+        "options": {
+          "systemMessage": "You answer questions about users. Always call the Get Users tool; never guess.\nBusiness customers are users with the segment \"business\".\nUse only the data the tool returns. If nobody matches, say so.\nAnswer in one or two short sentences.",
+          "maxIterations": 3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "854340fe-96fa-4a71-a232-8a47c6bc91b0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "granite4.1:3b",
+        "options": {
+          "temperature": 0,
+          "keepAlive": "5m"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "d84e1233-e4ba-41b4-aaa8-94093ad2cd3c",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "rEATgDV3kpLfNAGU",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ answer: $json.output }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        0
+      ],
+      "id": "26326329-c453-4019-8db4-efea067eacfd",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ask",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c03f5825-d522-4242-8408-d8c665d67865",
+      "name": "Webhook",
+      "webhookId": "53969f5b-a407-4fe4-a7eb-83fe7f1748fe",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "e4gNLrNuQPUEG1aE",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Returns users as JSON with id, email, segment (business or other) and customer_username. Filter by ID range.",
+        "url": "http://n8n:5678/webhook/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "=min_id",
+              "value": "={{ $fromAI('min_id', 'Lowest user ID to include', 'number', 1) }}"
+            },
+            {
+              "name": "max_id",
+              "value": "={{ $fromAI('max_id', 'Highest user ID to include', 'number', 999999) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        208
+      ],
+      "id": "a17a3972-e6ee-467f-ad20-6a156342287c",
+      "name": "GET Users",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "e4gNLrNuQPUEG1aE",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET Users": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "Z7LDMXUsOqXTvuc3",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "d6ab9a9d-4005-480a-a43b-9e8ccc1b8e8d",
+  "activeVersionId": "d6ab9a9d-4005-480a-a43b-9e8ccc1b8e8d",
+  "versionCounter": 54,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": "Version d6ab9a9d",
+    "description": ""
+  }
+}

@@ -2,17 +2,18 @@
 
 Patterns for running n8n workflows the way a production service runs: authenticated endpoints,
 explicit error handling, a real database, versioned workflow files. The goal is deploying generative
-AI solutions with n8n, with the model running locally through Ollama so the whole stack works from
-one `docker compose up`, with no API keys.
+AI solutions with n8n, with the model running locally through Ollama, so no AI provider account or
+API key is needed.
 
-> **Status:** production foundations are done. The first AI workflow (local model via Ollama) is
-> next. See [Roadmap](#roadmap).
+> **Status:** production foundations are done, and the first AI workflow runs: an agent on a small
+> local model that answers questions through an existing endpoint. See [Roadmap](#roadmap).
 
 ## What is in here
 
 | Workflow | What it shows |
 |---|---|
 | [User Routing](docs/workflows/user_routing.md) | Webhook endpoint with header auth, query-parameter filtering, branching and merging, a clean `502` when the upstream API fails, retries |
+| [Ask Users](docs/workflows/ask_users.md) | AI agent on a local model (Ollama) that answers questions by calling User Routing as its tool |
 | [Error Handler](docs/workflows/error_handler.md) | Central error workflow that every production workflow reports failures to |
 
 ## Architecture
@@ -26,7 +27,7 @@ one `docker compose up`, with no API keys.
                       │      ▼                                                         │
                       │  Error Handler workflow                                        │
                       │                                                                │
-                      │  Ollama (planned): local LLM for the AI workflows              │
+                      │  Ollama 0.40.26 (CPU): granite4.1:3b for the AI workflows      │
                       └────────────────────────────────────────────────────────────────┘
   workflows/*.json  ◀── scripts/export-workflows.sh ── (versioned in git)
 ```
@@ -46,16 +47,28 @@ chmod 600 .env          # back up N8N_ENCRYPTION_KEY: without it, stored credent
 # 2. start
 docker compose up -d    # n8n on http://localhost:5678, create the owner account
 
-# 3. load the workflows
+# 3. download the model (about 2 GB, only once)
+docker compose exec ollama ollama pull granite4.1:3b
+
+# 4. load the workflows
 docker compose exec n8n n8n import:workflow --separate --input=/workflows/
 ```
 
-Then in the n8n editor: publish Error Handler (n8n skips an unpublished error workflow). In User
-Routing, create a Header Auth credential (name `X-API-Key`) on the Webhook node, check that the
-Error Workflow setting points to Error Handler, and publish it too.
+Then in the n8n editor:
+
+1. **Error Handler:** publish it first (n8n skips an unpublished error workflow).
+2. **User Routing:** create a Header Auth credential (name `X-API-Key`, value: a key you generate)
+   on the Webhook node, check that the Error Workflow setting points to Error Handler, and publish.
+3. **Ask Users:** select the same Header Auth credential on the Webhook and GET Users nodes, create
+   an Ollama credential with the base URL `http://ollama:11434`, check the Error Workflow setting,
+   and publish.
 
 ```bash
+export N8N_HOOK_KEY=...   # the value of the Header Auth credential
 curl -s -H "X-API-Key: $N8N_HOOK_KEY" "http://localhost:5678/webhook/users?min_id=2&max_id=5"
+curl -s -X POST -H "X-API-Key: $N8N_HOOK_KEY" -H "Content-Type: application/json" \
+  -d '{"question": "Which users with IDs from 1 to 7 are business customers?"}' \
+  "http://localhost:5678/webhook/ask"
 ```
 
 ## Working with workflow files
@@ -72,7 +85,7 @@ export and git, which works on the free self-hosted edition.
 
 | Path | Contents |
 |---|---|
-| `docker-compose.yml` | n8n + Postgres, pinned versions, secrets read from `.env` |
+| `docker-compose.yml` | n8n + Postgres + Ollama, pinned versions, secrets read from `.env` |
 | `workflows/` | Exported workflow JSON, one file per workflow |
 | `scripts/` | Export script |
 | `docs/workflows/` | One page per workflow: purpose, flow, how to call it, design choices |
@@ -85,6 +98,7 @@ export and git, which works on the free self-hosted edition.
 - [x] Postgres instead of SQLite, own encryption key, pinned n8n version
 - [x] HTTP error branch with a clean `502` response, retries
 - [x] Workflow export script and git versioning
-- [ ] Ollama in the compose stack, first AI Agent workflow behind the existing auth
+- [x] Ollama in the compose stack, first AI Agent workflow behind the existing auth
+- [ ] `400` for invalid input in User Routing, so a wrong tool call is not mistaken for "no results"
 - [ ] Output evaluation and cost/latency tracking for AI workflows
 - [ ] Hosting beyond localhost (reverse proxy, HTTPS, `WEBHOOK_URL`)

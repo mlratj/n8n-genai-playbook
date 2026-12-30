@@ -75,8 +75,20 @@ services:
       # Folder shared with the container for importing/exporting workflow JSON:
       - ./workflows:/workflows
 
+  ollama:
+    # Local LLM server. Models are not part of the image, download one once with:
+    #   docker compose exec ollama ollama pull granite4.1:3b
+    image: ollama/ollama:0.40.26
+    container_name: n8n_ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    # No "ports:" on purpose: n8n reaches it at http://ollama:11434 on the compose network.
+
 volumes:
   n8n_data:
     name: n8n_learning_data_v2
   pg_data:
     name: n8n_learning_pg_data
+  ollama_models:
+    name: n8n_ollama_models
