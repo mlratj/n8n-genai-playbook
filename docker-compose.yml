@@ -1,9 +1,9 @@
-# n8n local learning stack: n8n + Postgres.
+# n8n local learning stack: n8n + Postgres + Ollama (local LLM).
 # Start:   docker compose up -d
 # Open:    http://localhost:5678
 # Logs:    docker compose logs -f n8n
 # Stop:    docker compose down            (data persists in the named volumes)
-# Reset:   docker compose down -v         (DELETES n8n + Postgres data of this stack)
+# Reset:   docker compose down -v         (DELETES n8n + Postgres data and the downloaded model)
 #
 # Secrets: POSTGRES_PASSWORD and N8N_ENCRYPTION_KEY come from ./.env (git-ignored).
 #          See .env.example. Back up N8N_ENCRYPTION_KEY: without it, stored
@@ -13,9 +13,8 @@
 # Upgrade: change the tag below, then `docker compose pull && docker compose up -d`,
 #          and update the version in README.md.
 #
-# Rollback (2026-12-27 switch to Postgres): the old SQLite instance lives in the
-# volume `n8n_learning_data`, deliberately NOT referenced here so `down -v` cannot
-# delete it. To go back, restore the previous version of this file.
+# Until 2026-12-27 this stack used SQLite. That old instance may still exist in the volume
+# `n8n_learning_data`. It is deliberately NOT referenced here, so `down -v` cannot delete it.
 
 # Fixed project name, so it does not depend on the name of the folder.
 name: n8n-genai-playbook
@@ -56,7 +55,8 @@ services:
       # Quieter local instance:
       - N8N_DIAGNOSTICS_ENABLED=false
       - N8N_PERSONALIZATION_ENABLED=false
-      # Recommended on modern n8n (runs node code in a separate task runner):
+      # Runs node code in a separate task runner. n8n 2.48.7 logs that this variable is no
+      # longer needed, so it can be removed:
       - N8N_RUNNERS_ENABLED=true
       # Silence the settings-file-permissions warning on bind/volume mounts:
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true

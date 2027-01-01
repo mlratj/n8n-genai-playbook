@@ -2,6 +2,10 @@
 
 **Date:** 2026-06-25
 
+**Status:** partly superseded. [0002](0002-goal-shift-to-deployment.md) puts deployment topics before
+multi-agent work, so the report writer is on hold. [0003](0003-portfolio-repo-and-ollama.md) replaces
+Anthropic with local models through Ollama. Docker Compose still applies.
+
 ## Context
 First session. User wants to learn multi-agent systems hands-on with n8n, locally, using real
 Anthropic LLM calls. Three forks were presented with pros/cons.

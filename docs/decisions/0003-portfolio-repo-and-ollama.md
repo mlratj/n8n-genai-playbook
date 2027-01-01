@@ -12,7 +12,7 @@ access for the GenAI part, so the AI workflows need another model provider.
 | Repo name | `n8n-genai-playbook` / `n8n-production-patterns` / `n8n-ai-workflows` | **`n8n-genai-playbook`** (user's pick, Claude's recommendation) | Matches the goal. The local folder was renamed from `n8n_exploration` to match, and `docker-compose.yml` sets the same project name, so it no longer depends on the folder. |
 | Visibility | Public now / private now, public later | **Private first, public once an AI workflow exists** (Claude's recommendation) | Two workflows on fake data show basics, not GenAI deployment. |
 | Layout | Flat / grouped | `workflows/` flat (the export script clears and refills it), `docs/workflows/` one page per workflow, learning material in `docs/learning/`, kept local (git-ignored) | A reviewer reads the README and one workflow page; design choices are stated there instead of left in JSON. |
-| Model provider | A: Ollama local / B: hosted free tier (Gemini, Groq, OpenRouter) / C: paid API (OpenAI, Mistral) | **A: Ollama** (user's pick, Claude's recommendation) | No keys, no cost, the whole stack runs from `docker compose up`, which a reviewer can reproduce. B stays the fallback: swap only the chat model sub-node. |
+| Model provider | A: Ollama local / B: hosted free tier (Gemini, Groq, OpenRouter) / C: paid API (OpenAI, Mistral) | **A: Ollama** (user's pick, Claude's recommendation) | No provider API keys, no cost, and everything runs in one compose stack. A reviewer can reproduce it after one model download and the credential setup described in the README. B stays the fallback: swap only the chat model sub-node. |
 
 ## Constraints to keep in mind
 - Machine: 16 cores, 13 GB RAM in WSL, no GPU visible to WSL. CPU-only inference: an 8B model

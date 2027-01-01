@@ -29,10 +29,21 @@ curl -s -X POST -H "X-API-Key: $N8N_HOOK_KEY" -H "Content-Type: application/json
 | Body field | Required | Meaning |
 |---|---|---|
 | `question` | yes | The question in plain language |
-| `session_id` | no | Send the same value again to ask a follow-up, such as "Give me their names" |
+| `session_id` | no | Send the same value with each question to continue a conversation |
 
-On a 16-core laptop CPU without a GPU, this took about 5 seconds, and about 11 seconds when the
-model first had to be loaded into memory.
+A follow-up needs the same `session_id` as the question before it:
+
+```bash
+SESSION=$(uuidgen)
+for q in "Which users with IDs from 1 to 7 are business customers?" "Give me their names"; do
+  curl -s -X POST -H "X-API-Key: $N8N_HOOK_KEY" -H "Content-Type: application/json" \
+    -d "{\"session_id\": \"$SESSION\", \"question\": \"$q\"}" "http://localhost:5678/webhook/ask"
+  echo
+done
+```
+
+On a 16-core laptop CPU without a GPU, a single question took about 5 seconds, and about 11 seconds
+when the model first had to be loaded into memory.
 
 ## Design choices
 
@@ -63,6 +74,8 @@ model first had to be loaded into memory.
   conversation, so real callers should use random IDs.
 - **A follow-up without its `session_id` does not fail.** The model guesses what "their" means and
   answers a different question.
+- **The input is not validated.** A request without a `question` is not refused with a `400`, and what
+  happens then has not been tested.
 - **Tool errors are untested.** User Routing refuses invalid values with `400`, but how the agent
   reports that to the caller has not been checked.
 - **No clean error response yet.** If the model is unavailable, there is no separate branch that
