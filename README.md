@@ -99,6 +99,6 @@ export and git, which works on the free self-hosted edition.
 - [x] HTTP error branch with a clean `502` response, retries
 - [x] Workflow export script and git versioning
 - [x] Ollama in the compose stack, first AI Agent workflow behind the existing auth
-- [ ] `400` for invalid input in User Routing, so a wrong tool call is not mistaken for "no results"
+- [x] `400` for invalid input in User Routing, so a wrong tool call is not mistaken for "no results"
 - [ ] Output evaluation and cost/latency tracking for AI workflows
 - [ ] Hosting beyond localhost (reverse proxy, HTTPS, `WEBHOOK_URL`)

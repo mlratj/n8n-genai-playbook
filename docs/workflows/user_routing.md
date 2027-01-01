@@ -11,6 +11,7 @@ The data is fake; the point is the shape of a small, production-style endpoint.
 
 ```
 Webhook (GET /webhook/users, Header Auth)
+  → Invalid input? ── true → Respond 400 (JSON error)
   → HTTP Request (upstream users, retry on fail)
       ├─ success → Edit Fields (clean schema) → Filter (min_id..max_id)
       │              → Any Users? (did any user match)
@@ -37,6 +38,8 @@ curl -s -H "X-API-Key: $N8N_HOOK_KEY" "http://localhost:5678/webhook/users?min_i
 | `min_id` | 1 | Lowest user ID to return |
 | `max_id` | 999999 | Highest user ID to return |
 
+Both accept whole numbers only. Anything else, including an empty value, returns `400`.
+
 ## Design choices
 
 - **Auth happens before the workflow runs.** Header Auth rejects a call without the right
@@ -44,6 +47,10 @@ curl -s -H "X-API-Key: $N8N_HOOK_KEY" "http://localhost:5678/webhook/users?min_i
   rejected calls cost nothing.
 - **The key lives in n8n's credential store, not in the workflow.** The exported JSON holds the
   credential's ID and name, never the value, so the file is safe to commit.
+- **Invalid input is refused before the upstream call.** Without this check, `min_id=abc` returned
+  `200` and an empty list, the same as "no user matched". That is how an AI agent with a badly
+  configured tool came to report, confidently and wrongly, that there were no business customers.
+  The run does not count as failed, because the mistake is the caller's: the Error Handler stays quiet.
 - **Query parameters are converted with `Number()` and given defaults with `??`.** Query
   parameters always arrive as strings; comparing `"12"` with `9` as strings gives wrong results.
 - **Filtering happens in n8n because this API cannot filter.** With a real API, push the filter
