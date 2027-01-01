@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T19:08:24.683Z",
+  "updatedAt": "2027-01-01T19:18:27.260Z",
   "createdAt": "2026-11-22T15:39:44.830Z",
   "id": "deDysHvrYZYQwGoR",
   "name": "User Routing",
@@ -203,7 +203,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        2288,
+        2320,
         0
       ],
       "id": "037c2a62-8a07-4982-b0dd-4ea89adfa12a",
@@ -268,23 +268,6 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "{\"error\": \"upstream_unavailable\", \"message\": \"User source not reachable, try again later\"}",
-        "options": {
-          "responseCode": 502
-        }
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        1248,
-        336
-      ],
-      "id": "39544f94-ea37-4cc9-a97c-ebd1a4354eef",
-      "name": "Respond to Webhook1"
-    },
-    {
-      "parameters": {
         "errorMessage": "User source request failed"
       },
       "type": "n8n-nodes-base.stopAndError",
@@ -330,21 +313,6 @@
       "id": "0c02bfc7-34ab-41d9-a656-1ae76ace3f6e",
       "name": "Any Users?",
       "alwaysOutputData": false
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "[]\n",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        1824,
-        192
-      ],
-      "id": "3baf7796-4eea-4925-91a6-a9c1854c3251",
-      "name": "Respond to Webhook2"
     },
     {
       "parameters": {
@@ -396,6 +364,38 @@
       ],
       "id": "d22503a0-f2b3-48f0-b0cf-d01243be4615",
       "name": "Respond 400"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"upstream_unavailable\", \"message\": \"User source not reachable, try again later\"}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1248,
+        336
+      ],
+      "id": "39544f94-ea37-4cc9-a97c-ebd1a4354eef",
+      "name": "User Source not Available"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "[]\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1824,
+        192
+      ],
+      "id": "3baf7796-4eea-4925-91a6-a9c1854c3251",
+      "name": "Empty Array"
     }
   ],
   "connections": {
@@ -410,7 +410,7 @@
         ],
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "User Source not Available",
             "type": "main",
             "index": 0
           }
@@ -501,17 +501,6 @@
         ]
       ]
     },
-    "Respond to Webhook1": {
-      "main": [
-        [
-          {
-            "node": "Stop and Error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Any Users?": {
       "main": [
         [
@@ -523,7 +512,7 @@
         ],
         [
           {
-            "node": "Respond to Webhook2",
+            "node": "Empty Array",
             "type": "main",
             "index": 0
           }
@@ -547,6 +536,17 @@
           }
         ]
       ]
+    },
+    "User Source not Available": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -563,14 +563,14 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "17964451-6409-443a-b644-39a1bc527e53",
+  "versionId": "7ad94e4d-bb2d-4371-af25-36417e38e7c8",
   "activeVersionId": "17964451-6409-443a-b644-39a1bc527e53",
-  "versionCounter": 208,
+  "versionCounter": 211,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
   "versionMetadata": {
-    "name": "Version 17964451",
-    "description": ""
+    "name": null,
+    "description": null
   }
 }

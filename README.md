@@ -13,7 +13,7 @@ API key is needed.
 | Workflow | What it shows |
 |---|---|
 | [User Routing](docs/workflows/user_routing.md) | Webhook endpoint with header auth, query-parameter filtering, branching and merging, a clean `502` when the upstream API fails, retries |
-| [Ask Users](docs/workflows/ask_users.md) | AI agent on a local model (Ollama) that answers questions by calling User Routing as its tool |
+| [Ask Users](docs/workflows/ask_users.md) | AI agent on a local model (Ollama) that answers questions by calling User Routing as its tool, with memory for follow-up questions |
 | [Error Handler](docs/workflows/error_handler.md) | Central error workflow that every production workflow reports failures to |
 
 ## Architecture
@@ -100,5 +100,7 @@ export and git, which works on the free self-hosted edition.
 - [x] Workflow export script and git versioning
 - [x] Ollama in the compose stack, first AI Agent workflow behind the existing auth
 - [x] `400` for invalid input in User Routing, so a wrong tool call is not mistaken for "no results"
+- [x] Conversation memory for the agent, one conversation per `session_id`
+- [ ] Memory in Postgres, so conversations survive a restart
 - [ ] Output evaluation and cost/latency tracking for AI workflows
 - [ ] Hosting beyond localhost (reverse proxy, HTTPS, `WEBHOOK_URL`)

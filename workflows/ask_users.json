@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T16:10:46.151Z",
+  "updatedAt": "2027-01-01T19:19:42.804Z",
   "createdAt": "2026-12-30T15:48:01.880Z",
   "id": "RbInexBgBUdmpmzG",
   "name": "Ask Users",
@@ -12,7 +12,7 @@
         "promptType": "define",
         "text": "={{ $json.body.question }}",
         "options": {
-          "systemMessage": "You answer questions about users. Always call the Get Users tool; never guess.\nBusiness customers are users with the segment \"business\".\nUse only the data the tool returns. If nobody matches, say so.\nAnswer in one or two short sentences.",
+          "systemMessage": "You answer questions about users. Always call the Get Users tool; never guess.\nBusiness customers are users with the segment \"business\".\nUse only the data the tool returns. If nobody matches, say so.\nFor follow-up questions, use the conversation to work out which users are meant, and keep the same ID range.\nAnswer in one or two short sentences. ",
           "maxIterations": 3
         }
       },
@@ -122,6 +122,20 @@
           "name": "Header Auth account"
         }
       }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.body.session_id || 'single-' + $execution.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "c637c8aa-173d-44f8-8df9-651a6156e1fe",
+      "name": "Simple Memory"
     }
   ],
   "connections": {
@@ -168,6 +182,17 @@
           }
         ]
       ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -184,14 +209,14 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "d6ab9a9d-4005-480a-a43b-9e8ccc1b8e8d",
-  "activeVersionId": "d6ab9a9d-4005-480a-a43b-9e8ccc1b8e8d",
-  "versionCounter": 54,
+  "versionId": "280de978-bd48-4b0e-aa7d-4e9357f99dd3",
+  "activeVersionId": "280de978-bd48-4b0e-aa7d-4e9357f99dd3",
+  "versionCounter": 59,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
   "versionMetadata": {
-    "name": "Version d6ab9a9d",
+    "name": "Version 280de978",
     "description": ""
   }
 }

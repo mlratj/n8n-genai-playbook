@@ -15,11 +15,11 @@ Webhook (GET /webhook/users, Header Auth)
   → HTTP Request (upstream users, retry on fail)
       ├─ success → Edit Fields (clean schema) → Filter (min_id..max_id)
       │              → Any Users? (did any user match)
-      │                  ├─ false → Respond to Webhook (200, empty list)
+      │                  ├─ false → Empty Array (200, empty list)
       │                  └─ true  → If (email ends with .biz)
       │                      ├─ true  → Business Segment ─┐
       │                      └─ false → Other Segment ────┴→ Merge → Respond to Webhook (200, all items)
-      └─ error   → Respond to Webhook (502, JSON error) → Stop and Error
+      └─ error   → User Source not Available (502, JSON error) → Stop and Error
 Workflow setting: Error Workflow = Error Handler
 ```
 

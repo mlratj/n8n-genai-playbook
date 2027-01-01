@@ -11,8 +11,9 @@ small local model decides which ID range it needs, calls the existing
 ```
 Webhook (POST /webhook/ask, Header Auth)
   → AI Agent (max 3 iterations) → Respond to Webhook (200, {"answer": "..."})
-      ├─ model: Ollama Chat Model (granite4.1:3b, temperature 0)
-      └─ tool:  GET Users → http://n8n:5678/webhook/users?min_id=..&max_id=..
+      ├─ model:  Ollama Chat Model (granite4.1:3b, temperature 0)
+      ├─ memory: Simple Memory (one conversation per session_id)
+      └─ tool:   GET Users → http://n8n:5678/webhook/users?min_id=..&max_id=..
 Workflow setting: Error Workflow = Error Handler
 ```
 
@@ -24,6 +25,11 @@ curl -s -X POST -H "X-API-Key: $N8N_HOOK_KEY" -H "Content-Type: application/json
   "http://localhost:5678/webhook/ask"
 # {"answer":"Users 1 and 7 are business customers."}
 ```
+
+| Body field | Required | Meaning |
+|---|---|---|
+| `question` | yes | The question in plain language |
+| `session_id` | no | Send the same value again to ask a follow-up, such as "Give me their names" |
 
 On a 16-core laptop CPU without a GPU, this took about 5 seconds, and about 11 seconds when the
 model first had to be loaded into memory.
@@ -40,16 +46,25 @@ model first had to be loaded into memory.
   and a default. The URL and the credential are fixed, so the model cannot change them.
 - **The same input should give the same answer.** Temperature is 0, and the number of iterations
   is limited so a confused model cannot loop for minutes on a CPU.
+- **Callers opt in to memory.** A `session_id` continues a conversation. Without one, the memory key
+  falls back to the execution ID, so the call stands alone and callers cannot end up in a shared
+  conversation by accident.
+- **Follow-ups can skip the tool.** n8n stores the tool results with the conversation, so the model
+  can answer from data it has already fetched.
 - **Ollama is not reachable from outside the stack.** It has no authentication of its own, so it
   has no port on the host. Callers go through the webhook, which checks the key.
 
 ## Known limits
 
-- **No memory.** Every call starts from zero. "Give me their names" as a follow-up does not fail:
-  the model guesses what "their" means and answers a different question. Callers have to send
-  complete questions.
-- **A wrong tool call can look like a real answer.** User Routing returns an empty list for a value
-  that is not a number, and the agent then reports that nobody matched.
+- **Memory is temporary.** Simple Memory keeps conversations in the n8n process: they are gone after a
+  restart or an hour without use. Postgres Chat Memory would keep them, and would need a rule for
+  deleting them.
+- **A `session_id` is not access control.** Anyone with the API key who knows an ID can continue that
+  conversation, so real callers should use random IDs.
+- **A follow-up without its `session_id` does not fail.** The model guesses what "their" means and
+  answers a different question.
+- **Tool errors are untested.** User Routing refuses invalid values with `400`, but how the agent
+  reports that to the caller has not been checked.
 - **No clean error response yet.** If the model is unavailable, there is no separate branch that
   answers the caller, unlike the `502` in User Routing.
 - **Not evaluated.** It was checked by hand with a few questions, not with a test set.
